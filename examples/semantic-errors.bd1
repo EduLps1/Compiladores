@@ -1,0 +1,10 @@
+mission main() {
+    int steps = true;
+    bool ready = false;
+    bool ready = true;
+    missing = 1;
+    ready++;
+    if (steps) { move(false); }
+    break;
+    continue;
+}

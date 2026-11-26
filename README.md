@@ -10,6 +10,21 @@ entrada da futura análise semântica.
 
 ## Estado do projeto
 
+### Branch `develop` — trabalho em andamento
+
+Esta branch preserva o estado parcial da entrega. Inclui análise semântica
+de nomes, escopos e tipos, AST anotada, motor de robô em C++ e interface local
+com game e console lateral. A interface permite criar cenários de 3x3 a 30x30,
+executar movimentos manuais e receber orientações do BD-1.
+
+Após compilar o projeto, execute `python interface/server.py` e abra
+`http://127.0.0.1:8765/interface/`. O fluxo e os comandos estão no
+[guia do console gráfico](docs/graphical-console.md).
+
+Permanecem pendentes as regras finais de inicialização e retorno, geração
+de C++, execução do código gerado, obstáculos e missões mais complexas.
+A versão base permanece 0.2.1; esta branch não representa uma versão final.
+
 | Versão | Etapa | Situação |
 | --- | --- | --- |
 | `v0.1.0` | Análise léxica | Concluída |
@@ -18,8 +33,19 @@ entrada da futura análise semântica.
 | `v0.3.0` | Análise semântica | Próxima etapa |
 | `v0.4.0` | Middle-end e geração de C++ | Planejada |
 
-Ainda não fazem parte do compilador: tabela de símbolos, validação de tipos,
-geração de código, execução do robô e interface gráfica.
+Na branch de desenvolvimento, já estão disponíveis tabela de símbolos,
+escopos, validação de tipos e AST anotada. As regras de inicialização e retorno
+ainda aguardam validação manual. Também está disponível o robô interativo
+no terminal: execute `./build/r2d2-robot` (Windows: `build/r2d2-robot.exe`).
+Ele apresenta mapa 10x10 com R e X e recebe comandos manuais de movimento
+e giro. Consulte o [guia do terminal](docs/terminal-robot.md).
+Também está disponível a interface gráfica local com terminal lateral.
+Geração de C++ e execução do código gerado são próximas etapas. Consulte o
+[quadro de escopo e regras semânticas](docs/semantic-specification.md).
+
+Comandos novos: `r2d2c check <arquivo.bd1>`, `r2d2c symbols <arquivo.bd1>` e
+`r2d2c typed-ast <arquivo.bd1>`. Nesta etapa, retornam 2 quando as verificações
+implementadas passam e ainda existem regras pendentes; retornam 1 em caso de erro.
 
 ## Arquitetura atual
 

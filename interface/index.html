@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R2-D2 · Laboratório de missões</title>
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+</head><body>
+<header><a class="brand" href="./"><b>R2</b><span>R2-D2 <small>LABORATÓRIO DE MISSÕES</small></span></a></header>
+<main>
+<section class="game-panel" aria-label="Game">
+<div class="stage" id="stage">
+<div class="stars"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+<span class="stage-tag" id="map-tag">SETOR 10 × 10</span>
+<div class="telemetry" aria-label="Dados da missão">
+<div><small>POSIÇÃO</small><strong id="position">—</strong></div>
+<div><small>ORIENTAÇÃO</small><strong id="heading">—</strong></div>
+<div><small>PERCORRIDO</small><strong id="distance">0 células</strong></div>
+<div><small>DISTÂNCIA MÍNIMA</small><strong id="minimum">—</strong></div>
+</div>
+<div class="scene" id="scene"><img src="../assets/maps/ship-open-floor-concept-v2.png" alt="Nave pixel art com piso central aberto" draggable="false"><div id="grid" role="img" aria-label="Mapa da missão"></div></div>
+<div class="setup-tray" id="setup-tray">
+<div class="settings"><label>Linhas<input id="rows" type="number" min="3" max="30" value="10"></label><span class="times">×</span><label>Colunas<input id="columns" type="number" min="3" max="30" value="10"></label><label class="seed">Semente<input id="seed" type="number" min="0" max="4294967295" value="42"></label><button id="generate">Gerar cenário ↗</button><button class="subtle" id="random" title="Sortear uma nova semente">Sortear</button></div>
+<div class="setup-actions"><span id="setup-caption">Prepare sua nave pelo painel ou pelo console.</span><button id="start">Iniciar missão →</button></div>
+</div>
+<div class="result" id="result" hidden>MISSÃO CONCLUÍDA <small>Destino alcançado. Digite new() no console para preparar outra missão.</small></div>
+</div>
+</section>
+<aside class="terminal-panel" id="terminal" aria-label="Console BD-1">
+<div class="terminal-head">
+<div class="console-identity"><div class="console-logo"><img src="../assets/branding/bd1-console-cutout.png" alt="BD-1, assistente do console" width="68" height="92"></div>
+<div class="console-heading" aria-live="polite"><span class="eyebrow">CONSOLE BD-1</span><h2 id="bd-title">Vamos preparar a nave?</h2><p id="bd-message">Defina linhas e colunas para criar seu cenário.</p></div></div>
+<div class="bd-head" aria-hidden="true"><img src="../assets/branding/bd1-console-cutout.png" alt=""></div>
+</div>
+<div class="command-guide"><span id="guide-title">CRIAÇÃO DO CENÁRIO</span><div id="guide-actions"></div><p>Clique para preencher. Pressione Enter para executar.</p></div>
+<div id="log" role="log" aria-live="polite"></div>
+<form id="command-form"><label for="command">›</label><input id="command" maxlength="128" placeholder="Digite um comando…" autocomplete="off" spellcheck="false" aria-label="Comando BD-1"><button id="send" type="submit" aria-label="Executar comando">↵</button></form>
+<div class="terminal-footer"><span>ENTER ↵ EXECUTAR</span></div>
+</aside></main></body></html>

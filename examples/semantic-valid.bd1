@@ -1,0 +1,12 @@
+mission main() {
+    int steps = 2;
+    bool clear = front_clear();
+    {
+        bool steps = true;
+        clear = steps && clear;
+    }
+    for (int i = 0; i < steps; i++) {
+        if (clear) { move(1); }
+    }
+    stop();
+}

@@ -37,6 +37,7 @@ add_library(
     src/parser.cpp
     src/parser_driver.cpp
     src/scanner.cpp
+    src/semantic.cpp
     src/token.cpp
     ${FLEX_BD1Scanner_OUTPUTS}
     ${BISON_BD1Parser_OUTPUTS}
@@ -48,6 +49,7 @@ target_include_directories(
     PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
         "${CMAKE_CURRENT_BINARY_DIR}/generated"
+        ${FLEX_INCLUDE_DIRS}
 )
 
 target_compile_options(
@@ -60,6 +62,14 @@ add_executable(r2d2c src/main.cpp)
 target_link_libraries(r2d2c PRIVATE r2d2_frontend)
 target_compile_definitions(r2d2c PRIVATE R2D2_VERSION="${PROJECT_VERSION}")
 
+add_library(r2d2_robot src/robot.cpp)
+target_link_libraries(r2d2_robot PUBLIC r2d2_frontend)
+target_compile_options(r2d2_robot PRIVATE $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic>)
+add_executable(r2d2-robot src/robot_main.cpp)
+target_link_libraries(r2d2-robot PRIVATE r2d2_robot)
+add_executable(r2d2-robot-api src/robot_api_main.cpp)
+target_link_libraries(r2d2-robot-api PRIVATE r2d2_robot)
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(lexer_tests tests/lexer_tests.cpp)
@@ -70,6 +80,22 @@ if(BUILD_TESTING)
 
     add_test(NAME lexer_unit COMMAND lexer_tests)
     add_test(NAME parser_unit COMMAND parser_tests)
+    add_executable(semantic_tests tests/semantic_tests.cpp)
+    target_link_libraries(semantic_tests PRIVATE r2d2_frontend)
+    add_test(NAME semantic_unit COMMAND semantic_tests)
+    add_executable(robot_tests tests/robot_tests.cpp)
+    target_link_libraries(robot_tests PRIVATE r2d2_robot)
+    add_test(NAME robot_unit COMMAND robot_tests)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME interface_integration COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/interface_tests.py" "$<TARGET_FILE:r2d2-robot-api>")
+    endif()
+    add_test(NAME cli_semantic
+        COMMAND "${CMAKE_COMMAND}"
+            "-DPROGRAM=$<TARGET_FILE:r2d2c>"
+            "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_semantic_cli.cmake")
     add_test(
         NAME cli_valid_example
         COMMAND r2d2c tokens "${CMAKE_CURRENT_SOURCE_DIR}/examples/navigation.bd1"
@@ -104,4 +130,4 @@ if(BUILD_TESTING)
     endforeach()
 endif()
 
-install(TARGETS r2d2c RUNTIME DESTINATION bin)
+install(TARGETS r2d2c r2d2-robot RUNTIME DESTINATION bin)

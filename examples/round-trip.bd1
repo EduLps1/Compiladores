@@ -1,0 +1,25 @@
+// Cenario previsto: A=(linha 3, coluna 5), B=(linha 12, coluna 7).
+// Orientacao inicial: sul. Percurso exige celulas livres.
+// A execucao deste arquivo depende da futura etapa de geracao de codigo.
+// O executavel r2d2-robot permite controlar outro cenario manualmente.
+mission main() {
+    int passos = 0;
+
+    move(9);
+    passos += 9;
+    turn_left();
+    move(2);
+    passos += 2;
+
+    // Chegada a B. Inicia o caminho de volta.
+    turn_right();
+    turn_right();
+    move(2);
+    passos += 2;
+    turn_right();
+    move(9);
+    passos += 9;
+
+    // Retorno a A: 22 celulas percorridas no total.
+    stop();
+}

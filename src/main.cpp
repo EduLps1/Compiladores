@@ -10,6 +10,7 @@
 #include "r2d2/diagnostic.hpp"
 #include "r2d2/lexer.hpp"
 #include "r2d2/parser.hpp"
+#include "r2d2/semantic.hpp"
 #include "r2d2/token.hpp"
 
 #ifndef R2D2_VERSION
@@ -56,6 +57,9 @@ void print_help(std::ostream& output) {
         << "  r2d2c ast <arquivo.bd1>          Exibe a AST\n"
         << "  r2d2c ast --trace <arquivo.bd1>  Exibe integracao e AST\n"
         << "  r2d2c demo syntax               Executa a demonstracao interna\n"
+        << "  r2d2c check <arquivo.bd1>        Verifica regras semanticas implementadas\n"
+        << "  r2d2c symbols <arquivo.bd1>      Exibe simbolos e escopos\n"
+        << "  r2d2c typed-ast <arquivo.bd1>    Exibe AST anotada com tipos\n"
         << "  r2d2c --version                 Mostra a versao\n"
         << "  r2d2c --help                    Mostra esta ajuda\n";
 }
@@ -177,6 +181,26 @@ int run_parser(const char* path, bool show_ast, bool trace) {
     return report_frontend_result(lexical, &syntax, show_ast);
 }
 
+int run_semantic(const char* path, std::string_view command) {
+    std::ifstream input;
+    if (!open_input(path, input)) return kInputError;
+    const auto lexical = bd1::Lexer{}.scan(input);
+    if (!lexical.success()) return report_frontend_result(lexical, nullptr, false);
+    const auto syntax = bd1::Parser{}.parse(lexical.tokens);
+    if (!syntax.success()) return report_frontend_result(lexical, &syntax, false);
+    const auto semantic = bd1::SemanticAnalyzer{}.analyze(*syntax.ast);
+    if (command == "symbols") bd1::print_symbol_table(semantic, std::cout);
+    if (command == "typed-ast") bd1::print_typed_ast(*syntax.ast, semantic, std::cout);
+    for (const auto& d : semantic.diagnostics)
+        std::cerr << "erro semantico " << bd1::format_semantic_diagnostic(d) << '\n';
+    for (const auto& d : semantic.pending)
+        std::cerr << "regra pendente " << bd1::format_semantic_diagnostic(d) << '\n';
+    if (!semantic.success()) return EXIT_FAILURE;
+    std::cout << "verificacoes semanticas implementadas: sucesso\n"
+              << "validacao semantica completa: pendente\n";
+    return 2;
+}
+
 int run_syntax_demo() {
     std::cout << "=== fonte BD-1 embutida ===\n" << kDemoSource
               << "=== integracao lexer-parser ===\n"
@@ -216,6 +240,11 @@ int run_syntax_demo() {
 }  // namespace
 
 int main(int argc, char* argv[]) {
+    if (argc == 3 && (std::string_view(argv[1]) == "check" ||
+                      std::string_view(argv[1]) == "symbols" ||
+                      std::string_view(argv[1]) == "typed-ast")) {
+        return run_semantic(argv[2], argv[1]);
+    }
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
         print_help(std::cout);
         return EXIT_SUCCESS;
